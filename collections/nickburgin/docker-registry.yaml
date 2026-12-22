@@ -1,0 +1,15 @@
+name: nickburgin/docker-registry
+parsers:
+  - nickburgin/docker-registry-logs
+scenarios:
+  - nickburgin/docker-registry-bf
+description: "Docker Distribution registry support: htpasswd authentication log parser and bruteforce detection"
+author: nickburgin
+labels:
+  label: "Docker Registry - Bruteforce Protection"
+tags:
+  - security_engine
+  - linux
+  - docker
+  - registry
+  - bruteforce

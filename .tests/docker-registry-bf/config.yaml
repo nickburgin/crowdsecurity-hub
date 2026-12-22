@@ -1,0 +1,13 @@
+parsers:
+- crowdsecurity/syslog-logs
+- crowdsecurity/dateparse-enrich
+- ./parsers/s01-parse/nickburgin/docker-registry-logs.yaml
+scenarios:
+- ./scenarios/nickburgin/docker-registry-bf.yaml
+postoverflows:
+- ""
+log_file: docker-registry-bf.log
+log_type: docker-registry
+labels: {}
+ignore_parsers: true
+override_statics: []

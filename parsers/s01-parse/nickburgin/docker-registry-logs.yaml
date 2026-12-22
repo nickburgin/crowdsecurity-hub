@@ -1,0 +1,25 @@
+onsuccess: next_stage
+name: nickburgin/docker-registry-logs
+description: "Parse Docker Distribution registry htpasswd authentication failures"
+filter: "evt.Parsed.program in ['docker-registry', 'distribution', 'registry']"
+pattern_syntax:
+  DOCKER_REGISTRY_REALM: '[^"\\]*'
+  DOCKER_REGISTRY_REMOTEADDR: '"?\[?%{IP:source_ip}\]?(:%{POSINT:source_port})?"?'
+nodes:
+  - grok:
+      # registry 2.x writes the inner quotes raw, registry 3.x escapes them.
+      # The lazy .*? takes the first remoteaddr field. Fields logged after it,
+      # such as the user agent, hold client-controlled text that could carry a
+      # forged "http.request.remoteaddr=".
+      pattern: '^time="%{TIMESTAMP_ISO8601:timestamp}" level=warning msg="error authorizing context: basic authentication challenge for realm \\?"%{DOCKER_REGISTRY_REALM:realm}\\?": authentication failure" .*? http\.request\.remoteaddr=%{DOCKER_REGISTRY_REMOTEADDR}'
+      apply_on: message
+      statics:
+        - meta: log_type
+          value: docker-registry_failed_auth
+statics:
+  - meta: service
+    value: docker-registry
+  - meta: source_ip
+    expression: evt.Parsed.source_ip
+  - target: evt.StrTime
+    expression: evt.Parsed.timestamp
